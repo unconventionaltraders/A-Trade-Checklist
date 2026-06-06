@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A+ Setup Checklist — Vin The Trader</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap');
+
+  :root {
+    --bg: #080c10;
+    --surface: #0d1218;
+    --panel: #111820;
+    --border: #1e2d3d;
+    --border-glow: #1a4a6a;
+    --cyan: #00d4ff;
+    --cyan-dim: #006880;
+    --gold: #f5c842;
+    --gold-dim: #7a6420;
+    --green: #00ff88;
+    --green-dim: #004422;
+    --red: #ff3b5c;
+    --red-dim: #3d0a12;
+    --text: #c8dce8;
+    --text-dim: #4a6070;
+    --mono: 'Share Tech Mono', monospace;
+    --head: 'Orbitron', sans-serif;
+    --body: 'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 15px;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,212,255,0.015) 2px,
+      rgba(0,212,255,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: linear-gradient(180deg, #0a1520 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--gold), transparent);
+    opacity: 0.6;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .brand {
+    font-family: var(--head);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    opacity: 0.7;
+    text-transform: uppercase;
+  }
+  .session-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(245,200,66,0.08);
+    border: 1px solid rgba(245,200,66,0.25);
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+  }
+  .header h1 {
+    font-family: var(--head);
+    font-size: clamp(16px, 4vw, 22px);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 2px;
+    line-height: 1.1;
+  }
+  .header h1 span { color: var(--cyan); }
+  .header-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  /* ─── DATE/SESSION ROW ─── */
+  .session-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .session-bar label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .session-bar input {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .session-bar input:focus { border-color: var(--cyan); }
+  .session-bar select {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 3px;
+    outline: none;
+  }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main { padding: 14px 16px 30px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ─── PILLAR CARD ─── */
+  .pillar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .pillar.all-pass { border-color: var(--green); box-shadow: 0 0 12px rgba(0,255,136,0.08); }
+  .pillar.any-fail { border-color: var(--red); box-shadow: 0 0 12px rgba(255,59,92,0.08); }
+
+  .pillar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .pillar-header-left { display: flex; align-items: center; gap: 10px; }
+  .pillar-icon { font-size: 16px; }
+  .pillar-title {
+    font-family: var(--head);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #fff;
+    text-transform: uppercase;
+  }
+  .pillar-subtitle {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    letter-spacing: 1px;
+  }
+  .pillar-status {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    transition: all 0.3s;
+  }
+  .pillar-status.pass { color: var(--green); background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.2); }
+  .pillar-status.fail { color: var(--red); background: rgba(255,59,92,0.08); border: 1px solid rgba(255,59,92,0.2); }
+  .pillar-status.neutral { color: var(--text-dim); background: transparent; border: 1px solid var(--border); }
+
+  .pillar-body { padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+
+  /* ─── CHECKLIST ITEM ─── */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .check-item:hover { border-color: var(--border); }
+  .check-item.checked { background: rgba(0,255,136,0.04); border-color: rgba(0,255,136,0.15); }
+  .check-item.unchecked-active { background: rgba(255,59,92,0.04); border-color: rgba(255,59,92,0.15); }
+
+  .check-box {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    font-size: 11px;
+  }
+  .check-item.checked .check-box {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+    box-shadow: 0 0 6px rgba(0,255,136,0.3);
+  }
+  .check-item.unchecked-active .check-box {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .check-label {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+  }
+  .check-main {
+    font-family: var(--body);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+    letter-spacing: 0.3px;
+  }
+  .check-item.checked .check-main { color: var(--green); }
+  .check-item.unchecked-active .check-main { color: var(--red-dim); text-decoration: line-through; opacity: 0.5; }
+
+  .check-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--cyan-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ─── SCORE CARD ─── */
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+  }
+  .score-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .score-title {
+    font-family: var(--head);
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .score-number {
+    font-family: var(--head);
+    font-size: 28px;
+    font-weight: 900;
+    color: #fff;
+    text-align: center;
+    line-height: 1;
+  }
+  .score-number span { font-size: 14px; color: var(--text-dim); }
+
+  .score-bar-wrap { margin-bottom: 12px; }
+  .score-bar-bg {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease, background 0.4s;
+  }
+
+  .grade-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .grade-cell {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 8px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .grade-cell.active {
+    border-color: var(--cyan);
+    background: rgba(0,212,255,0.08);
+    box-shadow: 0 0 8px rgba(0,212,255,0.15);
+  }
+  .grade-cell.grade-aplus.active { border-color: var(--green); background: rgba(0,255,136,0.08); box-shadow: 0 0 8px rgba(0,255,136,0.15); }
+  .grade-cell.grade-no.active { border-color: var(--red); background: rgba(255,59,92,0.08); box-shadow: 0 0 8px rgba(255,59,92,0.15); }
+  .grade-label {
+    font-family: var(--head);
+    font-size: 13px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .grade-cell.grade-aplus .grade-label { color: var(--green); }
+  .grade-cell.grade-no .grade-label { color: var(--red); }
+  .grade-range {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── VERDICT BANNER ─── */
+  .verdict {
+    padding: 12px 16px;
+    border-radius: 5px;
+    text-align: center;
+    font-family: var(--head);
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transition: all 0.4s;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    background: var(--panel);
+  }
+  .verdict.go {
+    background: rgba(0,255,136,0.08);
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 20px rgba(0,255,136,0.1), inset 0 0 20px rgba(0,255,136,0.03);
+    animation: pulseGreen 2s infinite;
+  }
+  .verdict.no-trade {
+    background: rgba(255,59,92,0.08);
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 20px rgba(255,59,92,0.1);
+  }
+  .verdict.wait {
+    background: rgba(245,200,66,0.08);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  @keyframes pulseGreen {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,255,136,0.1), inset 0 0 20px rgba(0,255,136,0.03); }
+    50% { box-shadow: 0 0 30px rgba(0,255,136,0.18), inset 0 0 30px rgba(0,255,136,0.05); }
+  }
+
+  /* ─── ENTRY SECTION ─── */
+  .entry-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .entry-header {
+    padding: 10px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .entry-header-title {
+    font-family: var(--head);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .entry-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+  .entry-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-group label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .field-group input, .field-group select, .field-group textarea {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 3px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+    border-color: var(--cyan);
+  }
+  .field-group textarea { resize: vertical; min-height: 60px; font-size: 12px; }
+
+  /* ─── TRADE RESULT BUTTONS ─── */
+  .result-row { display: flex; gap: 8px; }
+  .result-btn {
+    flex: 1;
+    padding: 9px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text-dim);
+    font-family: var(--head);
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .result-btn:hover { opacity: 0.8; }
+  .result-btn.active-win { background: rgba(0,255,136,0.12); border-color: var(--green); color: var(--green); }
+  .result-btn.active-loss { background: rgba(255,59,92,0.12); border-color: var(--red); color: var(--red); }
+  .result-btn.active-be { background: rgba(245,200,66,0.12); border-color: var(--gold); color: var(--gold); }
+  .result-btn.active-skip { background: rgba(0,212,255,0.08); border-color: var(--cyan); color: var(--cyan); }
+
+  /* ─── ACTION BUTTONS ─── */
+  .action-row { display: flex; gap: 8px; padding: 0 16px 16px; }
+  .btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    font-family: var(--head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-save {
+    background: rgba(0,212,255,0.1);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .btn-save:hover { background: rgba(0,212,255,0.18); box-shadow: 0 0 12px rgba(0,212,255,0.15); }
+  .btn-reset {
+    background: var(--panel);
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+  .btn-reset:hover { border-color: var(--red); color: var(--red); }
+  .btn-export {
+    background: rgba(245,200,66,0.08);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .btn-export:hover { background: rgba(245,200,66,0.15); box-shadow: 0 0 12px rgba(245,200,66,0.12); }
+  .btn-clear {
+    background: var(--panel);
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+  .btn-clear:hover { border-color: var(--red); color: var(--red); }
+
+  /* ─── LOG TABLE ─── */
+  .log-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .log-header {
+    padding: 10px 14px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .log-header-title {
+    font-family: var(--head);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+  .log-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .log-empty {
+    padding: 24px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .log-table { width: 100%; border-collapse: collapse; }
+  .log-table th {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding: 7px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .log-table td {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(30,45,61,0.5);
+    vertical-align: top;
+  }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-table tr:hover td { background: rgba(255,255,255,0.015); }
+  .grade-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .gp-aplus { background: rgba(0,255,136,0.12); color: var(--green); }
+  .gp-a { background: rgba(0,212,255,0.12); color: var(--cyan); }
+  .gp-b { background: rgba(245,200,66,0.12); color: var(--gold); }
+  .gp-no { background: rgba(255,59,92,0.12); color: var(--red); }
+  .result-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .rp-win { background: rgba(0,255,136,0.12); color: var(--green); }
+  .rp-loss { background: rgba(255,59,92,0.12); color: var(--red); }
+  .rp-be { background: rgba(245,200,66,0.12); color: var(--gold); }
+  .rp-skip { background: rgba(0,212,255,0.08); color: var(--cyan); }
+
+  .log-delete-btn {
+    background: none;
+    border: 1px solid rgba(255,59,92,0.2);
+    color: var(--red);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 2px 7px;
+    border-radius: 3px;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+  }
+  .log-delete-btn:hover { opacity: 1; }
+
+  /* ─── STATS BAR ─── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 0 16px;
+  }
+  .stat-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: var(--head);
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    margin-top: 3px;
+  }
+
+  /* ─── SECTION LABEL ─── */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    border-top: 1px solid var(--border);
+    margin-top: 10px;
+  }
+
+  /* ─── PILLAR COLLAPSE ─── */
+  .pillar-body { display: flex; }
+  .pillar.collapsed .pillar-body { display: none; }
+  .collapse-icon { font-size: 10px; color: var(--text-dim); margin-left: 4px; transition: transform 0.2s; }
+  .pillar.collapsed .collapse-icon { transform: rotate(-90deg); }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    padding: 10px 20px;
+    border-radius: 4px;
+    z-index: 9999;
+    transition: transform 0.3s ease;
+    box-shadow: 0 0 20px rgba(0,212,255,0.15);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="brand">VIN THE TRADER</div>
+    <div class="session-badge">9:30 AM NY OPEN</div>
+  </div>
+  <h1>⭐ <span>A+</span> SETUP CHECKLIST</h1>
+  <div class="header-sub">VOLUMETRIC × FTWM — FORWARD TESTING JOURNAL</div>
+</div>
+
+<!-- SESSION BAR -->
+<div class="session-bar">
+  <label>DATE</label>
+  <input type="date" id="sessionDate">
+  <label>INSTRUMENT</label>
+  <select id="instrument">
+    <option value="NQ">NQ (MNQ)</option>
+    <option value="US100">US100 CFD</option>
+  </select>
+  <label>BIAS</label>
+  <select id="bias">
+    <option value="">—</option>
+    <option value="BULL">BULL</option>
+    <option value="BEAR">BEAR</option>
+    <option value="NEUTRAL">NEUTRAL</option>
+  </select>
+</div>
+
+<div class="main">
+
+  <!-- VERDICT -->
+  <div class="verdict" id="verdict">AWAITING CHECKLIST...</div>
+
+  <!-- SCORE CARD -->
+  <div class="score-card">
+    <div class="score-header">
+      <div class="score-title">🧩 Confluence Score</div>
+      <div class="score-number" id="scoreDisplay">0 <span>/ 13</span></div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-bar-bg"><div class="score-bar-fill" id="scoreBar" style="width:0%;background:var(--red)"></div></div>
+    </div>
+    <div class="grade-row">
+      <div class="grade-cell grade-aplus" id="grade-aplus">
+        <div class="grade-label">A+</div>
+        <div class="grade-range">13/13</div>
+      </div>
+      <div class="grade-cell grade-a" id="grade-a">
+        <div class="grade-label">A</div>
+        <div class="grade-range">11–12</div>
+      </div>
+      <div class="grade-cell grade-b" id="grade-b">
+        <div class="grade-label">B</div>
+        <div class="grade-range">9–10</div>
+      </div>
+      <div class="grade-cell grade-no" id="grade-no">
+        <div class="grade-label">NO</div>
+        <div class="grade-range">&lt;9</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PILLAR 1: CONTEXT (FTWM) -->
+  <div class="section-label">🧠 PILLAR 1 — CONTEXT</div>
+  <div class="pillar" id="pillar-context">
+    <div class="pillar-header" onclick="togglePillar('context')">
+      <div class="pillar-header-left">
+        <div class="pillar-icon">🧠</div>
+        <div>
+          <div class="pillar-title">FTWM Context <span class="collapse-icon">▾</span></div>
+          <div class="pillar-subtitle">MARKET'S INTERNAL PRESSURE — ALL 7 MUST PASS</div>
+        </div>
+      </div>
+      <div class="pillar-status neutral" id="status-context">—</div>
+    </div>
+    <div class="pillar-body" id="body-context">
+      <div style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;width:100%">
+        <div class="check-item" onclick="toggle(this)" data-pillar="context">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Signed Press &gt; 0 → BULL</div>
+            <div class="check-tag">FTWM SIGNED PRESS</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="context">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Price Core &gt; 50 → BULL</div>
+            <div class="check-tag">FTWM PRICE CORE</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="context">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">OBV Core Bull — not cold</div>
+            <div class="check-tag">FTWM OBV CORE</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="context">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">CVD Core Bull — not cold</div>
+            <div class="check-tag">FTWM CVD CORE · OBV + CVD must both agree</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="context">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Composite &gt; 50 → warm</div>
+            <div class="check-tag">FTWM COMPOSITE</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="context">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Polarity not cold → mixed or warm</div>
+            <div class="check-tag">FTWM POLARITY</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="context">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Regime not bearish → neutral or bull</div>
+            <div class="check-tag">FTWM REGIME CORE · Highest weight</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PILLAR 2: FLOW (VOLUMETRIC) -->
+  <div class="section-label">🌊 PILLAR 2 — FLOW</div>
+  <div class="pillar" id="pillar-flow">
+    <div class="pillar-header" onclick="togglePillar('flow')">
+      <div class="pillar-header-left">
+        <div class="pillar-icon">🌊</div>
+        <div>
+          <div class="pillar-title">Volumetric Flow <span class="collapse-icon">▾</span></div>
+          <div class="pillar-subtitle">BUYERS ACTIVE — TIMING FILTER</div>
+        </div>
+      </div>
+      <div class="pillar-status neutral" id="status-flow">—</div>
+    </div>
+    <div class="pillar-body" id="body-flow">
+      <div style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;width:100%">
+        <div class="check-item" onclick="toggle(this)" data-pillar="flow">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Green background → absorption active</div>
+            <div class="check-tag">VOLUMETRIC SPECTROGRAM · Background color</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="flow">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Lower oscillator green → momentum shift</div>
+            <div class="check-tag">LOWER OSC · &gt; 0 threshold</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="flow">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Upper oscillator not compressing</div>
+            <div class="check-tag">UPPER OSC · Not at 0.3 / 0.5 / 0.6 resistance</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="flow">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Price pulling back into support</div>
+            <div class="check-tag">PULLBACK — not breakout chasing</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="flow">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">HVN rejection — institutions refuse lower prices</div>
+            <div class="check-tag">VOLUME PROFILE · High Value Node hold</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PILLAR 3: STRUCTURE -->
+  <div class="section-label">🏗️ PILLAR 3 — STRUCTURE</div>
+  <div class="pillar" id="pillar-structure">
+    <div class="pillar-header" onclick="togglePillar('structure')">
+      <div class="pillar-header-left">
+        <div class="pillar-icon">🏗️</div>
+        <div>
+          <div class="pillar-title">Price Structure <span class="collapse-icon">▾</span></div>
+          <div class="pillar-subtitle">CLEAN ENTRY + RISK CONTROL</div>
+        </div>
+      </div>
+      <div class="pillar-status neutral" id="status-structure">—</div>
+    </div>
+    <div class="pillar-body" id="body-structure">
+      <div style="padding:10px 14px;display:flex;flex-direction:column;gap:6px;width:100%">
+        <div class="check-item" onclick="toggle(this)" data-pillar="structure">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Pullback setup — not a breakout</div>
+            <div class="check-tag">STRUCTURE TYPE</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="structure">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Support level is holding</div>
+            <div class="check-tag">SUPPORT INTEGRITY</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="structure">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">No lower low printed</div>
+            <div class="check-tag">STRUCTURE SHIFT CHECK · If LL → invalidate</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="structure">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">Reclaim candle forming</div>
+            <div class="check-tag">ENTRY TRIGGER · Closes above support</div>
+          </div>
+        </div>
+        <div class="check-item" onclick="toggle(this)" data-pillar="structure">
+          <div class="check-box"></div>
+          <div class="check-label">
+            <div class="check-main">VWAP respected</div>
+            <div class="check-tag">SESSION VWAP · Price above or reclaiming</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENTRY DETAILS -->
+  <div class="section-label">🎯 ENTRY & RESULT</div>
+  <div class="entry-card">
+    <div class="entry-header">
+      <div>🎯</div>
+      <div class="entry-header-title">Trade Execution Log</div>
+    </div>
+    <div class="entry-body">
+      <div class="entry-row">
+        <div class="field-group">
+          <label>ENTRY PRICE</label>
+          <input type="number" id="entryPrice" placeholder="e.g. 21450">
+        </div>
+        <div class="field-group">
+          <label>STOP PRICE</label>
+          <input type="number" id="stopPrice" placeholder="below structure">
+        </div>
+      </div>
+      <div class="entry-row">
+        <div class="field-group">
+          <label>TARGET (2R)</label>
+          <input type="number" id="targetPrice" placeholder="auto or manual" id="targetPrice">
+        </div>
+        <div class="field-group">
+          <label>POSITION SIZE</label>
+          <select id="posSize">
+            <option value="">—</option>
+            <option value="1 MNQ">1 MNQ</option>
+            <option value="2 MNQ">2 MNQ</option>
+            <option value="1 LOT US100">1 Lot US100</option>
+            <option value="2 LOT US100">2 Lots US100</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>TRADE RESULT</label>
+        <div class="result-row">
+          <button class="result-btn" onclick="setResult(this,'WIN')" id="res-WIN">✓ WIN</button>
+          <button class="result-btn" onclick="setResult(this,'LOSS')" id="res-LOSS">✗ LOSS</button>
+          <button class="result-btn" onclick="setResult(this,'BE')" id="res-BE">~ BE</button>
+          <button class="result-btn" onclick="setResult(this,'SKIP')" id="res-SKIP">— SKIP</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>SESSION NOTES</label>
+        <textarea id="notes" placeholder="What happened? Why did you take or skip this setup? Any deviations from the plan?"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="action-row">
+    <button class="btn btn-save" onclick="saveEntry()">💾 SAVE TO LOG</button>
+    <button class="btn btn-reset" onclick="resetAll()">↺ RESET</button>
+  </div>
+  <div class="action-row" style="padding-top:0">
+    <button class="btn btn-export" onclick="exportCSV()">📥 EXPORT CSV</button>
+    <button class="btn btn-clear" onclick="clearLog()">🗑 CLEAR ALL</button>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="section-label">📊 FORWARD TEST STATS</div>
+  <div class="stats-bar">
+    <div class="stat-cell">
+      <div class="stat-val" id="stat-trades">0</div>
+      <div class="stat-label">TRADES</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val" id="stat-winrate" style="color:var(--green)">—</div>
+      <div class="stat-label">WIN RATE</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val" id="stat-aplus" style="color:var(--gold)">0</div>
+      <div class="stat-label">A+ SETUPS</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-val" id="stat-skips" style="color:var(--cyan)">0</div>
+      <div class="stat-label">SKIPPED</div>
+    </div>
+  </div>
+
+  <!-- LOG TABLE -->
+  <div class="section-label">📋 SESSION LOG</div>
+  <div class="log-card">
+    <div class="log-header">
+      <div class="log-header-title">Forward Test Journal</div>
+      <div class="log-count" id="logCount">0 entries</div>
+    </div>
+    <div id="logBody">
+      <div class="log-empty">No entries yet. Complete the checklist and save.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">VIN THE TRADER · A+ SETUP JOURNAL · FTWM v3.0 × VOLUMETRIC SPECTROGRAM</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───
+let tradeResult = '';
+const TOTAL = 13;
+
+// ─── INIT DATE ───
+document.getElementById('sessionDate').value = new Date().toISOString().split('T')[0];
+
+// ─── TOGGLE CHECK ITEM ───
+function toggle(el) {
+  const isChecked = el.classList.contains('checked');
+  if (isChecked) {
+    el.classList.remove('checked');
+    el.classList.add('unchecked-active');
+    el.querySelector('.check-box').textContent = '✗';
+  } else if (el.classList.contains('unchecked-active')) {
+    el.classList.remove('unchecked-active');
+    el.querySelector('.check-box').textContent = '';
+  } else {
+    el.classList.add('checked');
+    el.querySelector('.check-box').textContent = '✓';
+  }
+  updateScore();
+  updatePillarStatus('context');
+  updatePillarStatus('flow');
+  updatePillarStatus('structure');
+}
+
+// ─── PILLAR STATUS ───
+function updatePillarStatus(pillarId) {
+  const pillar = document.getElementById(`pillar-${pillarId}`);
+  const items = pillar.querySelectorAll('.check-item');
+  let checks = 0, crosses = 0;
+  items.forEach(item => {
+    if (item.classList.contains('checked')) checks++;
+    if (item.classList.contains('unchecked-active')) crosses++;
+  });
+  const status = document.getElementById(`status-${pillarId}`);
+  const touched = checks + crosses;
+  if (touched === 0) {
+    status.textContent = '—'; status.className = 'pillar-status neutral';
+    pillar.classList.remove('all-pass','any-fail');
+  } else if (crosses > 0) {
+    status.textContent = 'FAIL'; status.className = 'pillar-status fail';
+    pillar.classList.remove('all-pass'); pillar.classList.add('any-fail');
+  } else if (checks === items.length) {
+    status.textContent = 'PASS'; status.className = 'pillar-status pass';
+    pillar.classList.remove('any-fail'); pillar.classList.add('all-pass');
+  } else {
+    status.textContent = `${checks}/${items.length}`; status.className = 'pillar-status neutral';
+    pillar.classList.remove('all-pass','any-fail');
+  }
+}
+
+// ─── SCORE UPDATE ───
+function updateScore() {
+  const checked = document.querySelectorAll('.check-item.checked').length;
+  const hasFail = document.querySelectorAll('.check-item.unchecked-active').length > 0;
+  const pct = (checked / TOTAL) * 100;
+
+  document.getElementById('scoreDisplay').innerHTML = `${checked} <span>/ ${TOTAL}</span>`;
+  const bar = document.getElementById('scoreBar');
+  bar.style.width = pct + '%';
+
+  let grade = '', barColor = '';
+  if (hasFail || checked < 9) { grade = 'no'; barColor = 'var(--red)'; }
+  else if (checked >= 13) { grade = 'aplus'; barColor = 'var(--green)'; }
+  else if (checked >= 11) { grade = 'a'; barColor = 'var(--cyan)'; }
+  else { grade = 'b'; barColor = 'var(--gold)'; }
+
+  bar.style.background = barColor;
+
+  ['aplus','a','b','no'].forEach(g => {
+    document.getElementById(`grade-${g}`).classList.toggle('active', g === grade);
+  });
+
+  const verdict = document.getElementById('verdict');
+  if (hasFail) {
+    verdict.textContent = '⛔ NO TRADE — Pillar Failure';
+    verdict.className = 'verdict no-trade';
+  } else if (checked === 0) {
+    verdict.textContent = 'AWAITING CHECKLIST...';
+    verdict.className = 'verdict';
+  } else if (checked < 9) {
+    verdict.textContent = '⛔ NO TRADE — Score Below Threshold';
+    verdict.className = 'verdict no-trade';
+  } else if (checked >= 13) {
+    verdict.textContent = '🟢 A+ SETUP — EXECUTE WITH CONFIDENCE';
+    verdict.className = 'verdict go';
+  } else if (checked >= 11) {
+    verdict.textContent = '🔵 A SETUP — VALID, PROCEED';
+    verdict.className = 'verdict go';
+  } else {
+    verdict.textContent = '⚠️ B SETUP — WAIT FOR BETTER CONDITIONS';
+    verdict.className = 'verdict wait';
+  }
+}
+
+// ─── PILLAR COLLAPSE ───
+function togglePillar(id) {
+  document.getElementById(`pillar-${id}`).classList.toggle('collapsed');
+}
+
+// ─── RESULT BUTTONS ───
+function setResult(btn, val) {
+  tradeResult = val;
+  ['WIN','LOSS','BE','SKIP'].forEach(r => {
+    const b = document.getElementById(`res-${r}`);
+    b.className = 'result-btn';
+    if (r === val) {
+      if (r === 'WIN') b.classList.add('active-win');
+      else if (r === 'LOSS') b.classList.add('active-loss');
+      else if (r === 'BE') b.classList.add('active-be');
+      else b.classList.add('active-skip');
+    }
+  });
+}
+
+// ─── LOG STORAGE ───
+function getLog() {
+  try { return JSON.parse(localStorage.getItem('vinlog') || '[]'); } catch { return []; }
+}
+function saveLog(log) {
+  localStorage.setItem('vinlog', JSON.stringify(log));
+}
+
+// ─── SAVE ENTRY ───
+function saveEntry() {
+  const checked = document.querySelectorAll('.check-item.checked').length;
+  const hasFail = document.querySelectorAll('.check-item.unchecked-active').length > 0;
+  let grade = '';
+  if (hasFail || checked < 9) grade = 'NO';
+  else if (checked >= 13) grade = 'A+';
+  else if (checked >= 11) grade = 'A';
+  else grade = 'B';
+
+  const entry = {
+    id: Date.now(),
+    date: document.getElementById('sessionDate').value,
+    instrument: document.getElementById('instrument').value,
+    bias: document.getElementById('bias').value || '—',
+    score: `${checked}/${TOTAL}`,
+    grade,
+    entry: document.getElementById('entryPrice').value || '—',
+    stop: document.getElementById('stopPrice').value || '—',
+    target: document.getElementById('targetPrice').value || '—',
+    size: document.getElementById('posSize').value || '—',
+    result: tradeResult || '—',
+    notes: document.getElementById('notes').value || ''
+  };
+
+  const log = getLog();
+  log.unshift(entry);
+  saveLog(log);
+  renderLog();
+  showToast('✓ Entry saved to journal');
+}
+
+// ─── RENDER LOG ───
+function renderLog() {
+  const log = getLog();
+  const body = document.getElementById('logBody');
+  document.getElementById('logCount').textContent = `${log.length} entr${log.length === 1 ? 'y' : 'ies'}`;
+
+  // Stats
+  const trades = log.filter(e => e.result === 'WIN' || e.result === 'LOSS' || e.result === 'BE');
+  const wins = log.filter(e => e.result === 'WIN').length;
+  const skips = log.filter(e => e.result === 'SKIP').length;
+  const aplus = log.filter(e => e.grade === 'A+').length;
+  document.getElementById('stat-trades').textContent = trades.length;
+  document.getElementById('stat-winrate').textContent = trades.length ? Math.round(wins/trades.length*100)+'%' : '—';
+  document.getElementById('stat-aplus').textContent = aplus;
+  document.getElementById('stat-skips').textContent = skips;
+
+  if (log.length === 0) {
+    body.innerHTML = '<div class="log-empty">No entries yet. Complete the checklist and save.</div>';
+    return;
+  }
+
+  const gradeClass = g => ({ 'A+': 'gp-aplus', 'A': 'gp-a', 'B': 'gp-b', 'NO': 'gp-no' }[g] || '');
+  const resClass = r => ({ 'WIN': 'rp-win', 'LOSS': 'rp-loss', 'BE': 'rp-be', 'SKIP': 'rp-skip' }[r] || '');
+
+  body.innerHTML = `
+    <table class="log-table">
+      <thead><tr>
+        <th>Date</th><th>Instr</th><th>Score</th><th>Grade</th><th>Result</th><th>Notes</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${log.map(e => `
+          <tr>
+            <td style="white-space:nowrap">${e.date}</td>
+            <td>${e.instrument}</td>
+            <td>${e.score}</td>
+            <td><span class="grade-pill ${gradeClass(e.grade)}">${e.grade}</span></td>
+            <td><span class="result-pill ${resClass(e.result)}">${e.result}</span></td>
+            <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--text-dim)">${e.notes || '—'}</td>
+            <td><button class="log-delete-btn" onclick="deleteEntry(${e.id})">✕</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>`;
+}
+
+function deleteEntry(id) {
+  const log = getLog().filter(e => e.id !== id);
+  saveLog(log);
+  renderLog();
+  showToast('Entry removed');
+}
+
+// ─── RESET ───
+function resetAll() {
+  document.querySelectorAll('.check-item').forEach(el => {
+    el.classList.remove('checked','unchecked-active');
+    el.querySelector('.check-box').textContent = '';
+  });
+  tradeResult = '';
+  ['WIN','LOSS','BE','SKIP'].forEach(r => { document.getElementById(`res-${r}`).className = 'result-btn'; });
+  document.getElementById('entryPrice').value = '';
+  document.getElementById('stopPrice').value = '';
+  document.getElementById('targetPrice').value = '';
+  document.getElementById('posSize').value = '';
+  document.getElementById('notes').value = '';
+  ['context','flow','structure'].forEach(p => {
+    updatePillarStatus(p);
+    const pill = document.getElementById(`pillar-${p}`);
+    pill.classList.remove('all-pass','any-fail');
+  });
+  updateScore();
+  showToast('Checklist reset');
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── EXPORT CSV ───
+function exportCSV() {
+  const log = getLog();
+  if (log.length === 0) { showToast('No entries to export'); return; }
+
+  const headers = [
+    'Date','Instrument','Bias','Score','Grade',
+    'Entry Price','Stop Price','Target Price','Position Size',
+    'Result','Notes'
+  ];
+
+  const rows = log.map(e => [
+    e.date,
+    e.instrument,
+    e.bias,
+    e.score,
+    e.grade,
+    e.entry,
+    e.stop,
+    e.target,
+    e.size,
+    e.result,
+    `"${(e.notes || '').replace(/"/g, '""')}"`
+  ]);
+
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().split('T')[0];
+  a.href = url;
+  a.download = `vin-forward-test-${dateStr}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`✓ Exported ${log.length} entr${log.length === 1 ? 'y' : 'ies'}`);
+}
+
+// ─── CLEAR ALL LOG ───
+function clearLog() {
+  if (!confirm('Clear all journal entries? This cannot be undone.')) return;
+  saveLog([]);
+  renderLog();
+  showToast('Journal cleared');
+}
+
+// ─── INIT ───
+renderLog();
+</script>
+</body>
+</html>
